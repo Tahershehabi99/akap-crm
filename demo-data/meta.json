@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "demo_anchor": "2026-12-19",
+  "data_as_of": {
+    "workbook_saved": "2026-11-26",
+    "last_sweep": "2026-10-27",
+    "imported": "2026-12-19"
+  },
+  "users": [
+    {
+      "key": "taher",
+      "name": "Taher",
+      "github_login": "demo-taher"
+    },
+    {
+      "key": "anish",
+      "name": "Anish",
+      "github_login": "demo-anish"
+    }
+  ],
+  "topics": [
+    "Price",
+    "Supply",
+    "Demand",
+    "Project",
+    "Company news",
+    "Technology",
+    "Policy",
+    "Other"
+  ],
+  "relationship_statuses": [
+    "Not contacted",
+    "Contacted",
+    "In conversation",
+    "Met",
+    "Gone cold",
+    "Not a fit",
+    "Do not contact"
+  ],
+  "customer_statuses": [
+    "None",
+    "Sample",
+    "Subscriber",
+    "Lapsed"
+  ],
+  "relationship_types": [
+    "Prospect",
+    "Customer",
+    "Industry source",
+    "Partner",
+    "Other"
+  ],
+  "interaction_types": [
+    "Call",
+    "Meeting",
+    "Conference",
+    "Email",
+    "Message",
+    "Note",
+    "System"
+  ],
+  "company_types": [
+    "End User",
+    "Equipment & Cryogenics",
+    "Finance & Investor",
+    "Government & Research",
+    "Industrial Gas",
+    "Logistics & Transport",
+    "Media & Events",
+    "Midstream & Processing",
+    "Other",
+    "Services & Consultancy",
+    "Trader",
+    "Upstream"
+  ],
+  "focus": [
+    "Helium",
+    "Natural Hydrogen",
+    "Both"
+  ],
+  "tier_rule": "amended"
+}
