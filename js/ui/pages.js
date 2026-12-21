@@ -1,8 +1,8 @@
 // pages.js — Conversations (the market-intelligence view, 7.5), Settings (7.6) and the key screen (7.10).
-import { h } from '../dom.js';
-import { filterInteractions, INTERACTION_TYPES, fmtDate, search, displayName } from '../model.js';
-import { selectEl, countText } from './common.js';
-import { entryEl } from './timeline.js';
+import { h } from '../dom.js?v=8eb0859dd4ad';
+import { filterInteractions, INTERACTION_TYPES, fmtDate, search, displayName } from '../model.js?v=8eb0859dd4ad';
+import { selectEl, countText } from './common.js?v=8eb0859dd4ad';
+import { entryEl } from './timeline.js?v=8eb0859dd4ad';
 
 const vf = { intelOnly: false, q: '', topic: '', type: '', by: '', companyId: '', personId: '', from: '', to: '' };
 const PAGE = 50;
@@ -135,7 +135,9 @@ export function renderKeyScreen({ onSubmit, message, defaultRepo }) {
     h('h1', null, 'AKAP CRM'),
     h('p', null, 'The CRM keeps its records in a private GitHub repository. To open it in this browser, paste your personal access key once and choose a passcode.'),
     h('p', null, 'After that you only type the passcode. The key is stored locked with it, in this browser only, and is only ever sent to GitHub. Another browser, computer or phone asks for the key once.'),
-    h('p', null, 'No key yet? Follow the setup guide, or ', h('a', { href: '?demo=1' }, 'try the demo with invented data'), '.'),
+    h('p', null, 'Need a new key, or yours has expired? ',
+      h('a', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener noreferrer' }, 'Open your keys on GitHub'),
+      '. Just looking? ', h('a', { href: '?demo=1' }, 'Try the demo with invented data'), '.'),
     form]);
 }
 

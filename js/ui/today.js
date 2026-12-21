@@ -1,9 +1,9 @@
 // today.js — the home page: what is due and where the warm leads are (BUILD_SPEC 7.1).
-import { h } from '../dom.js';
-import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName } from '../model.js';
-import * as O from '../ops.js';
-import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js';
-import { openLogConversation, openSetDate } from './dialogs.js';
+import { h } from '../dom.js?v=8eb0859dd4ad';
+import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName } from '../model.js?v=8eb0859dd4ad';
+import * as O from '../ops.js?v=8eb0859dd4ad';
+import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js?v=8eb0859dd4ad';
+import { openLogConversation, openSetDate } from './dialogs.js?v=8eb0859dd4ad';
 
 let who = null; // null until first render: defaults to the signed-in user
 

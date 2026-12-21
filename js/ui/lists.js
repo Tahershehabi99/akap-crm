@@ -1,8 +1,8 @@
 // lists.js — the Companies and People tables (BUILD_SPEC 7.2, 7.3).
-import { h } from '../dom.js';
+import { h } from '../dom.js?v=8eb0859dd4ad';
 import { filterCompanies, filterPeople, companyStatus, personStatus, customerSummary, nextTask, displayName, userName,
-  STATUSES, TIERS, CUSTOMER_STATUSES, RELATIONSHIP_TYPES } from '../model.js';
-import { statusEl, tierEl, custEl, customerCountsEl, dataTable, selectEl, countText, agoText, dueEl } from './common.js';
+  STATUSES, TIERS, CUSTOMER_STATUSES, RELATIONSHIP_TYPES } from '../model.js?v=8eb0859dd4ad';
+import { statusEl, tierEl, custEl, customerCountsEl, dataTable, selectEl, countText, agoText, dueEl } from './common.js?v=8eb0859dd4ad';
 
 const cf = { q: '', type: '', focus: '', country: '', tier: '', status: '', owner: '', salesOnly: false, customers: false };
 let cSort = { key: 'name', dir: 'asc' };

@@ -1,6 +1,6 @@
 // common.js — the pieces every screen shares, so status, tier and customer look the same everywhere.
-import { h } from '../dom.js';
-import { daysBetween, fmtDate, displayName, STATUS_HELP } from '../model.js';
+import { h } from '../dom.js?v=8eb0859dd4ad';
+import { daysBetween, fmtDate, displayName, STATUS_HELP } from '../model.js?v=8eb0859dd4ad';
 
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 

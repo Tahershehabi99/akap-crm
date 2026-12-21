@@ -1,6 +1,6 @@
 // timeline.js — one conversation or change, shown the same way on every page.
-import { h } from '../dom.js';
-import { fmtDate, displayName, userName } from '../model.js';
+import { h } from '../dom.js?v=8eb0859dd4ad';
+import { fmtDate, displayName, userName } from '../model.js?v=8eb0859dd4ad';
 
 export function entryEl(ctx, i, { showCompany = false } = {}) {
   const s = ctx.store.state;

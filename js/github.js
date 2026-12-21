@@ -10,7 +10,7 @@ export class GitHubError extends Error {
 }
 
 const MESSAGES = {
-  auth: 'Your key has expired or was removed. Create a new one (setup guide, step "Create your key") and paste it in.',
+  auth: 'GitHub no longer accepts this key: it has expired or was cancelled. To renew it, open your keys on GitHub (link below), choose "AKAP CRM", press Regenerate token, then paste the new key here and choose a passcode.',
   forbidden: 'Your key cannot open the CRM data. Check it was made for the data repository with Contents set to Read and write.',
   notfound: 'The data repository was not found, or your key is not allowed to see it.',
   ratelimit: 'GitHub is limiting requests for a few minutes. Wait a moment and try again.',

@@ -1,17 +1,18 @@
 // app.js — starts the CRM: demo or key screen, the frame, the router, staying fresh.
-import { h, clear } from './dom.js';
-import { todayISO, search, displayName, userName } from './model.js';
-import { createStore, memoryBackend } from './store.js';
-import { loadDemoSnapshot } from './demo.js';
-import { renderToday } from './ui/today.js';
-import { renderCompanies, renderPeople } from './ui/lists.js';
-import { renderBoard } from './ui/board.js';
-import { renderCompany, renderPerson } from './ui/record.js';
-import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js';
-import { githubBackend } from './github.js';
-import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js';
-import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js';
-import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js';
+import { h, clear } from './dom.js?v=8eb0859dd4ad';
+import { todayISO, search, displayName, userName } from './model.js?v=8eb0859dd4ad';
+import { createStore, memoryBackend } from './store.js?v=8eb0859dd4ad';
+import { loadDemoSnapshot } from './demo.js?v=8eb0859dd4ad';
+import { renderToday } from './ui/today.js?v=8eb0859dd4ad';
+import { renderCompanies, renderPeople } from './ui/lists.js?v=8eb0859dd4ad';
+import { renderBoard } from './ui/board.js?v=8eb0859dd4ad';
+import { renderCompany, renderPerson } from './ui/record.js?v=8eb0859dd4ad';
+import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js?v=8eb0859dd4ad';
+import { githubBackend } from './github.js?v=8eb0859dd4ad';
+import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js?v=8eb0859dd4ad';
+import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js?v=8eb0859dd4ad';
+import { BUILD } from './build.js?v=8eb0859dd4ad';
+import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js?v=8eb0859dd4ad';
 
 const VERSION = '0.5.0 (build step 5)';
 const REFRESH_MS = 60_000;
@@ -21,7 +22,26 @@ const demo = new URLSearchParams(location.search).get('demo') === '1';
 const NAV = [['#/today', 'Today'], ['#/companies', 'Companies'], ['#/people', 'People'], ['#/board', 'Board'],
   ['#/conversations', 'Conversations'], ['#/settings', 'Settings']];
 
+/** After an update the browser may still hold the previous version for a few minutes. Ask the site which
+ *  version is current (never cached) and, if it is newer, reload once at an address the browser has not cached. */
+async function ensureLatest() {
+  if (BUILD === 'dev') return false;
+  let latest;
+  try {
+    const res = await fetch('version.json', { cache: 'no-store' });
+    if (!res.ok) return false;
+    latest = (await res.json()).build;
+  } catch { return false; }
+  if (!latest || latest === BUILD) return false;
+  const url = new URL(location.href);
+  if (url.searchParams.get('fresh') === latest) return false; // already tried once; carry on rather than loop
+  url.searchParams.set('fresh', latest);
+  location.replace(url.toString());
+  return true;
+}
+
 async function start() {
+  if (await ensureLatest()) return;
   if (demo) {
     const snapshot = await loadDemoSnapshot();
     const store = createStore(memoryBackend(snapshot), { user: 'taher', storage: null });
