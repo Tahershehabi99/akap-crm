@@ -1,7 +1,7 @@
 // dialogs.js — log a conversation, add a follow-up, add a company or person, edit a person.
-import { h } from '../dom.js?v=8eb0859dd4ad';
-import { INTERACTION_TYPES, RELATIONSHIP_TYPES, search, displayName } from '../model.js?v=8eb0859dd4ad';
-import * as O from '../ops.js?v=8eb0859dd4ad';
+import { h } from '../dom.js?v=25847e41b062';
+import { INTERACTION_TYPES, RELATIONSHIP_TYPES, search, displayName } from '../model.js?v=25847e41b062';
+import * as O from '../ops.js?v=25847e41b062';
 
 function openDialog(title, bodyNodes, { saveLabel, onSave, wide = false }) {
   const msg = h('span', { class: 'msg', role: 'alert' });

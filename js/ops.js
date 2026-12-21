@@ -5,7 +5,7 @@
 //   { t: 'set', e: 'companies', id, f: 'status', v, by, at } change one field (later save wins)
 //   { t: 'meta', f: 'topics', v }                           change a shared list in meta.json
 
-import { advancedStatus, effectiveStatus } from './model.js?v=8eb0859dd4ad';
+import { advancedStatus, effectiveStatus } from './model.js?v=25847e41b062';
 
 export const ENTITIES = ['companies', 'people', 'interactions', 'tasks'];
 const PREFIX = { companies: 'c_', people: 'p_', interactions: 'i_', tasks: 't_' };

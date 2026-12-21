@@ -1,18 +1,18 @@
 // app.js — starts the CRM: demo or key screen, the frame, the router, staying fresh.
-import { h, clear } from './dom.js?v=8eb0859dd4ad';
-import { todayISO, search, displayName, userName } from './model.js?v=8eb0859dd4ad';
-import { createStore, memoryBackend } from './store.js?v=8eb0859dd4ad';
-import { loadDemoSnapshot } from './demo.js?v=8eb0859dd4ad';
-import { renderToday } from './ui/today.js?v=8eb0859dd4ad';
-import { renderCompanies, renderPeople } from './ui/lists.js?v=8eb0859dd4ad';
-import { renderBoard } from './ui/board.js?v=8eb0859dd4ad';
-import { renderCompany, renderPerson } from './ui/record.js?v=8eb0859dd4ad';
-import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js?v=8eb0859dd4ad';
-import { githubBackend } from './github.js?v=8eb0859dd4ad';
-import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js?v=8eb0859dd4ad';
-import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js?v=8eb0859dd4ad';
-import { BUILD } from './build.js?v=8eb0859dd4ad';
-import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js?v=8eb0859dd4ad';
+import { h, clear } from './dom.js?v=25847e41b062';
+import { todayISO, search, displayName, userName } from './model.js?v=25847e41b062';
+import { createStore, memoryBackend } from './store.js?v=25847e41b062';
+import { loadDemoSnapshot } from './demo.js?v=25847e41b062';
+import { renderToday } from './ui/today.js?v=25847e41b062';
+import { renderCompanies, renderPeople } from './ui/lists.js?v=25847e41b062';
+import { renderBoard } from './ui/board.js?v=25847e41b062';
+import { renderCompany, renderPerson } from './ui/record.js?v=25847e41b062';
+import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js?v=25847e41b062';
+import { githubBackend } from './github.js?v=25847e41b062';
+import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js?v=25847e41b062';
+import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js?v=25847e41b062';
+import { BUILD } from './build.js?v=25847e41b062';
+import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js?v=25847e41b062';
 
 const VERSION = '0.5.0 (build step 5)';
 const REFRESH_MS = 60_000;

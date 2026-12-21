@@ -1,9 +1,9 @@
 // today.js — the home page: what is due and where the warm leads are (BUILD_SPEC 7.1).
-import { h } from '../dom.js?v=8eb0859dd4ad';
-import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName } from '../model.js?v=8eb0859dd4ad';
-import * as O from '../ops.js?v=8eb0859dd4ad';
-import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js?v=8eb0859dd4ad';
-import { openLogConversation, openSetDate } from './dialogs.js?v=8eb0859dd4ad';
+import { h } from '../dom.js?v=25847e41b062';
+import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName } from '../model.js?v=25847e41b062';
+import * as O from '../ops.js?v=25847e41b062';
+import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js?v=25847e41b062';
+import { openLogConversation, openSetDate } from './dialogs.js?v=25847e41b062';
 
 let who = null; // null until first render: defaults to the signed-in user
 
@@ -60,19 +60,37 @@ export function renderToday(ctx) {
       null);
   };
 
-  // the sentence at the top: the day in plain words
+  // the top of the page: one button per list that needs work, most urgent first; a click jumps to that list
   const overdue = L.due.filter((t) => t.due < today).length;
-  const sentence = h('p', { class: 'sentence' });
-  const parts = [];
-  if (L.due.length) {
-    parts.push(`${L.due.length} follow-up${L.due.length > 1 ? 's' : ''} due`);
-    if (overdue) parts.push(h('span', { class: 'late' }, `, ${overdue} of them overdue`));
-    parts.push('. ');
-  } else parts.push('Nothing due today. ');
-  const warm = L.raisedHands.length + L.lapsed.length;
-  if (warm) parts.push(h('span', { class: 'warm' }, `${warm} ${warm > 1 ? 'people have' : 'person has'} shown interest and not heard from us.`));
-  else if (L.noNextStep.length) parts.push(`${L.noNextStep.length} conversation${L.noNextStep.length > 1 ? 's need' : ' needs'} a next step.`);
-  sentence.append(...parts.map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)));
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const jumps = [
+    ['due', L.due.length, overdue ? `${plural(L.due.length, 'follow-up', 'follow-ups')} due, ${overdue} overdue` : `${plural(L.due.length, 'follow-up', 'follow-ups')} due today`, overdue ? 'late' : 'urgent'],
+    ['raised', L.raisedHands.length, `${plural(L.raisedHands.length, 'raised hand', 'raised hands')} to follow up`, 'warm'],
+    ['lapsed', L.lapsed.length, `${plural(L.lapsed.length, 'lapsed subscriber', 'lapsed subscribers')} to win back`, 'warm'],
+    ['renewals', L.renewals.length, `${plural(L.renewals.length, 'renewal', 'renewals')} coming up`, 'warm'],
+    ['nonext', L.noNextStep.length, `${plural(L.noNextStep.length, 'conversation', 'conversations')} with no next step`, ''],
+    ['undated', L.undated.length, `${plural(L.undated.length, 'follow-up needs', 'follow-ups need')} a date`, ''],
+    ['kit', L.keepInTouch.length, `${plural(L.keepInTouch.length, 'person', 'people')} to keep in touch with`, ''],
+  ].filter(([, n]) => n > 0);
+  const jump = (key) => {
+    const el = document.getElementById(`today-${key}`);
+    if (!el) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bar = document.querySelector('.topbar');
+    const offset = (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 12;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: smooth ? 'smooth' : 'auto' });
+    el.classList.remove('flash');
+    void el.offsetWidth; // restart the highlight if clicked twice
+    el.classList.add('flash');
+    clearTimeout(el._flash);
+    el._flash = setTimeout(() => el.classList.remove('flash'), 2000);
+    const head = el.querySelector('h2');
+    if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+  };
+  const sentence = h('p', { class: 'sentence' }, jumps.length ? 'Here is what needs you today.' : 'Nothing needs you today.');
+  const jumpBar = jumps.length ? h('div', { class: 'jumps', role: 'group', 'aria-label': 'Jump to a list' },
+    jumps.map(([key, , label, tone]) => h('button', { type: 'button', class: ['jump', tone ? 'j-' + tone : null].filter(Boolean).join(' '),
+      onclick: () => jump(key) }, label))) : null;
 
   const asOf = s.meta.data_as_of || {};
   const stale = asOf.last_sweep
@@ -81,36 +99,36 @@ export function renderToday(ctx) {
 
   return h('div', null,
     h('div', { class: 'page-head' },
-      h('div', { class: 'dayhead' }, h('p', { class: 'date' }, fmtLongDate(today)), sentence),
+      h('div', { class: 'dayhead' }, h('p', { class: 'date' }, fmtLongDate(today)), sentence, jumpBar),
       switcher),
     stale,
     h('div', { class: 'today-grid' },
       h('div', { class: 'col' },
-        panel({ title: 'Follow-ups due', count: L.due.length, explain: 'Due today or overdue, oldest first.',
+        panel({ id: 'today-due', title: 'Follow-ups due', count: L.due.length, explain: 'Due today or overdue, oldest first.',
           body: shortList(L.due, taskRow, { empty: 'No follow-ups due. Good.' }) }),
-        panel({ title: 'Conversations with no next step', count: L.noNextStep.length,
+        panel({ id: 'today-nonext', title: 'Conversations with no next step', count: L.noNextStep.length,
           explain: 'In conversation or met, but no dated follow-up. Add one so they do not go cold.',
           body: shortList(L.noNextStep, companyRow, { empty: 'Every live conversation has a next step.' }) }),
-        panel({ title: 'Follow-ups with no date', count: L.undated.length, explain: 'Give each one a date so it comes back to you.',
+        panel({ id: 'today-undated', title: 'Follow-ups with no date', count: L.undated.length, explain: 'Give each one a date so it comes back to you.',
           body: shortList(L.undated, taskRow, { empty: 'All follow-ups have a date.' }) }),
-        panel({ title: 'Recently logged', count: L.recent.length, explain: 'The last 10 conversations, by anyone.',
+        panel({ id: 'today-recent', title: 'Recently logged', count: L.recent.length, explain: 'The last 10 conversations, by anyone.',
           body: shortList(L.recent, recentRow, { empty: 'Nothing logged yet. Use Log conversation after your next call.' }) })),
       h('div', { class: 'col' },
-        panel({ title: 'Renewals coming up', count: L.renewals.length, explain: 'Subscribers whose term ends within 60 days, or has passed.',
+        panel({ id: 'today-renewals', title: 'Renewals coming up', count: L.renewals.length, explain: 'Subscribers whose term ends within 60 days, or has passed.',
           body: shortList(L.renewals, (p) => personRow(p, h('span', null, custEl(p.customer),
             ' ', dueEl(p.customer.term_end, today))), { empty: 'No renewals in the next 60 days.' }) }),
-        panel({ title: 'Raised hands not yet followed up', count: L.raisedHands.length,
+        panel({ id: 'today-raised', title: 'Raised hands not yet followed up', count: L.raisedHands.length,
           explain: 'Took a sample, sent a contact form or started a checkout, and nobody has been in touch since.',
           body: shortList(L.raisedHands, (p) => {
             const d = raisedHandDate(p);
             const kind = p.customer.status === 'Sample' ? 'Sample sign-up' : (p.customer.other.checkouts || []).length ? 'Started a checkout' : 'Contact form';
             return personRow(p, h('span', null, `${kind}${d && d !== '0000-00-00' ? ', ' + agoText(d, today) : ''}`));
           }, { empty: 'Everyone who raised a hand has heard from us.' }) }),
-        panel({ title: 'Lapsed subscribers not yet approached', count: L.lapsed.length,
+        panel({ id: 'today-lapsed', title: 'Lapsed subscribers not yet approached', count: L.lapsed.length,
           explain: 'Their plan ended and nobody has been in touch since.',
           body: shortList(L.lapsed, (p) => personRow(p, h('span', null, `${p.customer.plan || 'Plan'} ended ${p.customer.ended ? fmtDate(p.customer.ended).slice(3) : ''}`)),
             { empty: 'Every lapsed subscriber has been approached.' }) }),
-        panel({ title: 'Keep in touch', count: L.keepInTouch.length,
+        panel({ id: 'today-kit', title: 'Keep in touch', count: L.keepInTouch.length,
           explain: 'People you chose to stay in touch with, whose interval has run out.',
           body: shortList(L.keepInTouch, (p) => {
             const last = st.idx.lastByPerson.get(p.id);

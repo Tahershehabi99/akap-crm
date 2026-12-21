@@ -1,8 +1,8 @@
 // board.js — companies in lanes by status; drag a card or use its Move menu (BUILD_SPEC 7.4).
-import { h } from '../dom.js?v=8eb0859dd4ad';
-import { BOARD_LANES, CLOSED_STATUSES, STATUSES, STATUS_HELP, companyStatus, customerSummary, nextTask, TIERS } from '../model.js?v=8eb0859dd4ad';
-import * as O from '../ops.js?v=8eb0859dd4ad';
-import { tierEl, customerCountsEl, dueEl, agoText, selectEl } from './common.js?v=8eb0859dd4ad';
+import { h } from '../dom.js?v=25847e41b062';
+import { BOARD_LANES, CLOSED_STATUSES, STATUSES, STATUS_HELP, companyStatus, customerSummary, nextTask, TIERS } from '../model.js?v=25847e41b062';
+import * as O from '../ops.js?v=25847e41b062';
+import { tierEl, customerCountsEl, dueEl, agoText, selectEl } from './common.js?v=25847e41b062';
 
 const bf = { owner: '', tier: '', type: '', focus: '', salesOnly: true, showClosed: false, allTiersInNew: false };
 const CAP = 50;
