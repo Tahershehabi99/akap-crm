@@ -28,7 +28,7 @@ export function renderToday(ctx) {
           who === 'all' ? h('span', null, userName(s, t.owner)) : null)),
       h('div', { class: 'acts' }, dueEl(t.due, today),
         t.due ? null : h('button', { class: 'btn small', type: 'button', onclick: () => openSetDate(ctx, t) }, 'Set date'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => openLogConversation(ctx, { companyId: t.company_id, personIds: t.person_id ? [t.person_id] : [] }) }, 'Log'),
+        h('button', { class: 'btn small', type: 'button', onclick: () => openLogConversation(ctx, { companyId: t.company_id, personIds: t.person_id ? [t.person_id] : [], task: t }) }, 'Log'),
         h('button', { class: 'btn small', type: 'button', onclick: () => {
           st.dispatch(O.completeTask(t.id, st.user, new Date().toISOString()), `${ctx.userName()}: done "${t.title}"`);
           ctx.toast('Marked done');

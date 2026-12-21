@@ -162,7 +162,7 @@ function mount(store, { forgetKey: forget = () => {}, onAuthLost = () => {} }) {
     h('button', { class: 'btn', type: 'button', onclick: () => ctx.openAddPerson(currentPrefill()) }, 'Add person'));
 
   root.replaceChildren(
-    demo ? h('div', { class: 'banner demo', role: 'note' }, 'Demo data. Nothing here is real and nothing is saved.') : null,
+    ...(demo ? [h('div', { class: 'banner demo', role: 'note' }, 'Demo data. Nothing here is real and nothing is saved.')] : []),
     topbar,
     h('div', { class: 'layout' }, navEl, main));
 

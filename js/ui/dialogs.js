@@ -67,7 +67,7 @@ function segmented(options, value, onChange) {
 }
 
 // ---- Log conversation (BUILD_SPEC 7.9) -----------------------------------------------------
-export function openLogConversation(ctx, { companyId = null, personIds = [] } = {}) {
+export function openLogConversation(ctx, { companyId = null, personIds = [], task = null } = {}) {
   const st = ctx.store;
   const today = ctx.today();
   const v = { companyId, personIds: new Set(personIds), type: 'Call', direction: 'Outbound', topics: new Set() };
@@ -102,6 +102,8 @@ export function openLogConversation(ctx, { companyId = null, personIds = [] } = 
   const intel = h('input', { type: 'checkbox' });
   const fuTitle = h('input', { type: 'text', placeholder: 'For example: send the sample report' });
   const fuDate = h('input', { type: 'date', value: '' });
+  // Logged from a follow-up: that follow-up is normally what this conversation dealt with.
+  const closeTask = task ? h('input', { type: 'checkbox', checked: true }) : null;
 
   openDialog('Log a conversation', [
     field('Company', companyPicker(ctx, companyId, (c) => { v.companyId = c ? c.id : null; v.personIds.clear(); drawPeople(); })),
@@ -113,8 +115,9 @@ export function openLogConversation(ctx, { companyId = null, personIds = [] } = 
     field('Notes', notes),
     field('Topics (optional)', topics),
     h('label', { class: 'check' }, intel, 'Useful intelligence: show it in the market-intelligence view'),
-    h('div', { class: 'grid2' }, field('Follow-up (optional)', fuTitle), field('Follow-up date', fuDate)),
-  ], {
+    closeTask ? h('label', { class: 'check' }, closeTask, `Mark "${task.title}" done`) : null,
+    h('div', { class: 'grid2' }, field('Next follow-up (optional)', fuTitle), field('Follow-up date', fuDate)),
+  ].filter(Boolean), {
     saveLabel: 'Save conversation',
     onSave: () => {
       if (!v.companyId) throw new Error('Choose a company.');
@@ -126,6 +129,7 @@ export function openLogConversation(ctx, { companyId = null, personIds = [] } = 
         direction: v.direction, summary: notes.value.trim(), topics: [...v.topics], intel: intel.checked,
         followUp: fuTitle.value.trim() ? { title: fuTitle.value, due: fuDate.value || null } : null,
       }, st.user, at, today);
+      if (closeTask && closeTask.checked) ops.push(...O.completeTask(task.id, st.user, at));
       const co = st.state.companies.get(v.companyId);
       st.dispatch(ops, `${ctx.userName()}: logged ${v.type.toLowerCase()} with ${co.name}`);
       ctx.toast('Conversation saved');
