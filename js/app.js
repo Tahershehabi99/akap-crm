@@ -10,10 +10,10 @@ import { renderCompany, renderPerson } from './ui/record.js';
 import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js';
 import { githubBackend } from './github.js';
 import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js';
-import { DATA_REPO, DATA_BRANCH } from './config.js';
+import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js';
 import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js';
 
-const VERSION = '0.4.0 (build step 4)';
+const VERSION = '0.5.0 (build step 5)';
 const REFRESH_MS = 60_000;
 const root = document.getElementById('app');
 const demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -59,13 +59,14 @@ function showKeyScreen(message) {
 
 function showUnlock(message) {
   const v = vaultInfo();
+  const repo = repoFor(v.repo);
   root.replaceChildren(renderUnlockScreen({
-    message, login: v.login, repo: v.repo,
+    message, login: v.login, repo,
     onSubmit: async ({ passcode, msg, busy }) => {
       busy(true);
       let key;
       try { key = await unlockKey(passcode); } catch (e) { busy(false); msg.textContent = e.message; return; }
-      try { await open(key, v.repo); } catch (e) {
+      try { await open(key, repo); } catch (e) {
         busy(false);
         if (e.code === 'auth' || e.code === 'forbidden' || e.code === 'notfound') { forgetKey(); showKeyScreen(e.message); return; }
         msg.textContent = e.message || String(e);

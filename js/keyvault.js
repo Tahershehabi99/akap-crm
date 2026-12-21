@@ -28,7 +28,7 @@ export async function lockKey(token, passcode, info = {}, { storage = localStora
 
 export async function unlockKey(passcode, { storage = localStorage } = {}) {
   const v = vaultInfo({ storage });
-  if (!v) throw new Error('No key is stored on this computer.');
+  if (!v) throw new Error('No key is stored in this browser.');
   try {
     const key = await deriveKey(passcode, unb64(v.salt), v.iterations);
     return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.ct)));

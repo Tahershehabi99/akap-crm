@@ -83,7 +83,7 @@ export function renderSettings(ctx) {
     h('section', { class: 'panel' }, h('h2', null, 'Signed in'),
       h('p', { class: 'more' }, ctx.demo ? 'Demo mode, signed in as Taher. Nothing is saved.' : `Signed in as ${ctx.userName()}.`),
       ctx.demo ? h('p', { class: 'more' }, h('a', { href: './' }, 'Leave the demo')) :
-        h('button', { class: 'btn more', type: 'button', onclick: () => ctx.forgetKey() }, 'Forget this key on this computer')),
+        h('button', { class: 'btn more', type: 'button', onclick: () => ctx.forgetKey() }, 'Forget this key in this browser')),
     h('section', { class: 'panel' }, h('h2', null, 'How fresh the data is'),
       h('ul', { class: 'rows more' },
         h('li', null, `Customer details last checked against Wix: ${fmtDate(asOf.last_sweep) || 'unknown'}`),
@@ -110,7 +110,7 @@ function busyButton(label, busyLabel) {
   return { btn, busy: (on) => { btn.disabled = on; btn.textContent = on ? busyLabel : label; } };
 }
 
-/** First time on this computer: paste the key, choose a passcode. */
+/** First time in this browser: paste the key, choose a passcode. */
 export function renderKeyScreen({ onSubmit, message, defaultRepo }) {
   const key = h('input', { type: 'password', autocomplete: 'off', 'aria-label': 'Access key', placeholder: 'github_pat_…' });
   const pass = h('input', { type: 'password', autocomplete: 'new-password', 'aria-label': 'Passcode', placeholder: 'At least 8 characters' });
@@ -133,8 +133,8 @@ export function renderKeyScreen({ onSubmit, message, defaultRepo }) {
   setTimeout(() => key.focus(), 0);
   return gate([
     h('h1', null, 'AKAP CRM'),
-    h('p', null, 'The CRM keeps its records in a private GitHub repository. To open it on this computer, paste your personal access key once and choose a passcode.'),
-    h('p', null, 'After that you only type the passcode. The key is stored locked with it and is only ever sent to GitHub.'),
+    h('p', null, 'The CRM keeps its records in a private GitHub repository. To open it in this browser, paste your personal access key once and choose a passcode.'),
+    h('p', null, 'After that you only type the passcode. The key is stored locked with it, in this browser only, and is only ever sent to GitHub. Another browser, computer or phone asks for the key once.'),
     h('p', null, 'No key yet? Follow the setup guide, or ', h('a', { href: '?demo=1' }, 'try the demo with invented data'), '.'),
     form]);
 }

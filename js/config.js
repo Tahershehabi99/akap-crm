@@ -1,4 +1,8 @@
 // config.js — where the CRM's data lives. No secrets here: this file is public.
-// Build step 4 points at the test repository with invented data; step 5 switches to the real one.
-export const DATA_REPO = 'Tahershehabi99/akap-crm-scratch';
+// The real data repository (build step 5). The scratch repository with invented data is retired:
+// a key stored while the app pointed there opens the real repository instead.
+export const DATA_REPO = 'Tahershehabi99/akap-crm-data';
+export const RETIRED_REPOS = ['Tahershehabi99/akap-crm-scratch'];
+/** The repository to open for a stored key: the one it was stored with, unless that one is retired. */
+export const repoFor = (stored) => (!stored || RETIRED_REPOS.includes(stored) ? DATA_REPO : stored);
 export const DATA_BRANCH = 'main';
