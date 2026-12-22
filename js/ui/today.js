@@ -1,9 +1,10 @@
 // today.js — the home page: what is due and where the warm leads are (BUILD_SPEC 7.1).
-import { h } from '../dom.js?v=25847e41b062';
-import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName } from '../model.js?v=25847e41b062';
-import * as O from '../ops.js?v=25847e41b062';
-import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js?v=25847e41b062';
-import { openLogConversation, openSetDate } from './dialogs.js?v=25847e41b062';
+import { h } from '../dom.js?v=91c3f9f5f239';
+import { todayLists, fmtDate, fmtLongDate, displayName, raisedHandDate, userName, updateState, updateSummary } from '../model.js?v=91c3f9f5f239';
+import { UPDATE_BUTTON } from '../config.js?v=91c3f9f5f239';
+import * as O from '../ops.js?v=91c3f9f5f239';
+import { panel, shortList, dueEl, agoText, companyLink, personLink, custEl } from './common.js?v=91c3f9f5f239';
+import { openLogConversation, openSetDate } from './dialogs.js?v=91c3f9f5f239';
 
 let who = null; // null until first render: defaults to the signed-in user
 
@@ -97,10 +98,28 @@ export function renderToday(ctx) {
     ? h('p', { class: 'banner stale' }, `Customer details (subscribers, renewal dates, sample sign-ups) were last checked against Wix on ${fmtDate(asOf.last_sweep)}. Check Wix before chasing a renewal.`)
     : null;
 
+  // the email and Wix update: when it last ran, what it did, and the button to run it now
+  const up = updateState(s.meta, new Date().toISOString());
+  const at = (iso) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' at');
+  const notes = (up.last && up.last.notes) || [];
+  const updateBar = h('section', { class: 'update-bar', 'aria-label': 'Email and Wix update' },
+    h('div', { class: 'main', role: 'status' },
+      h('p', null, up.kind === 'running' ? `Reading email and Wix since ${at(up.req.at)}. New entries appear here on their own, usually within 10 minutes.`
+        : up.kind === 'late' ? `The update asked for on ${at(up.req.at)} has not come back. Try again, or ask Claude to check the daily update.`
+          : up.last ? `Last updated from email and Wix on ${at(up.last.at)}: ${updateSummary(up.last)}.` : 'Email and Wix are read every weekday morning.'),
+      notes.length ? h('details', null, h('summary', null, `${notes.length} ${notes.length === 1 ? 'thing' : 'things'} to check`),
+        h('ul', null, notes.map((n) => h('li', null, n)))) : null),
+    !UPDATE_BUTTON ? null : h('button', { class: 'btn', type: 'button', disabled: up.kind === 'running', onclick: () => {
+      st.dispatch(O.requestUpdate(st.user, new Date().toISOString()), `${ctx.userName()}: asked for an update from email`);
+      ctx.rerender();
+      ctx.toast(ctx.demo ? 'Demo: no email is read' : 'Asked for an update from email and Wix');
+    } }, up.kind === 'running' ? 'Updating…' : 'Update from email now'));
+
   return h('div', null,
     h('div', { class: 'page-head' },
       h('div', { class: 'dayhead' }, h('p', { class: 'date' }, fmtLongDate(today)), sentence, jumpBar),
       switcher),
+    updateBar,
     stale,
     h('div', { class: 'today-grid' },
       h('div', { class: 'col' },

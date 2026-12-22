@@ -5,7 +5,7 @@
 //   { t: 'set', e: 'companies', id, f: 'status', v, by, at } change one field (later save wins)
 //   { t: 'meta', f: 'topics', v }                           change a shared list in meta.json
 
-import { advancedStatus, effectiveStatus } from './model.js?v=25847e41b062';
+import { advancedStatus, effectiveStatus } from './model.js?v=91c3f9f5f239';
 
 export const ENTITIES = ['companies', 'people', 'interactions', 'tasks'];
 const PREFIX = { companies: 'c_', people: 'p_', interactions: 'i_', tasks: 't_' };
@@ -49,6 +49,11 @@ export function applyOp(state, op) {
 export function applyOps(state, ops) {
   for (const op of ops) applyOp(state, op);
   return state;
+}
+
+/** "Update from email now": leaves a request in the data repository, which starts the email and Wix update. */
+export function requestUpdate(user, at) {
+  return [{ t: 'meta', f: 'update_request', v: { at, by: user } }];
 }
 
 // ---- actions: one user action = one list of ops = one save ---------------------------
@@ -108,7 +113,7 @@ export function logConversation(state, idx, input, user, at, today) {
       ops.push(set(entity, rec.id, 'status', next, user, at));
       const who = entity === 'people' ? `${rec.name || 'General contact'}: ` : '';
       ops.push(systemNote(entity === 'people' ? rec.company_id : rec.id, entity === 'people' ? [rec.id] : [],
-        `${who}Status moved from ${shown} to ${next} after a ${type.toLowerCase()} was logged.`, user, at, date));
+        `${who}Status moved from ${shown} to ${next} after ${/^[AEIOU]/.test(type) ? 'an' : 'a'} ${type.toLowerCase()} was logged.`, user, at, date));
     }
   };
   for (const pid of personIds) {

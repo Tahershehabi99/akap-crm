@@ -1,8 +1,8 @@
 // pages.js — Conversations (the market-intelligence view, 7.5), Settings (7.6) and the key screen (7.10).
-import { h } from '../dom.js?v=25847e41b062';
-import { filterInteractions, INTERACTION_TYPES, fmtDate, search, displayName } from '../model.js?v=25847e41b062';
-import { selectEl, countText } from './common.js?v=25847e41b062';
-import { entryEl } from './timeline.js?v=25847e41b062';
+import { h } from '../dom.js?v=91c3f9f5f239';
+import { filterInteractions, INTERACTION_TYPES, fmtDate, search, displayName } from '../model.js?v=91c3f9f5f239';
+import { selectEl, countText } from './common.js?v=91c3f9f5f239';
+import { entryEl } from './timeline.js?v=91c3f9f5f239';
 
 const vf = { intelOnly: false, q: '', topic: '', type: '', by: '', companyId: '', personId: '', from: '', to: '' };
 const PAGE = 50;
@@ -83,7 +83,10 @@ export function renderSettings(ctx) {
     h('section', { class: 'panel' }, h('h2', null, 'Signed in'),
       h('p', { class: 'more' }, ctx.demo ? 'Demo mode, signed in as Taher. Nothing is saved.' : `Signed in as ${ctx.userName()}.`),
       ctx.demo ? h('p', { class: 'more' }, h('a', { href: './' }, 'Leave the demo')) :
-        h('button', { class: 'btn more', type: 'button', onclick: () => ctx.forgetKey() }, 'Forget this key in this browser')),
+        h('div', { class: 'who-choice' },
+          ctx.switchUser ? (s.meta.users || []).filter((u) => u.key !== st.user).map((u) =>
+            h('button', { class: 'btn', type: 'button', onclick: () => ctx.switchUser(u) }, `Not you? Use this browser as ${u.name}`)) : null,
+          h('button', { class: 'btn', type: 'button', onclick: () => ctx.forgetKey() }, 'Forget this key in this browser'))),
     h('section', { class: 'panel' }, h('h2', null, 'How fresh the data is'),
       h('ul', { class: 'rows more' },
         h('li', null, `Customer details last checked against Wix: ${fmtDate(asOf.last_sweep) || 'unknown'}`),
@@ -154,6 +157,14 @@ export function renderUnlockScreen({ onSubmit, onForget, message, login }) {
     h('p', null, login ? `Welcome back. Type your passcode to open the CRM as ${login}.` : 'Type your passcode to open the CRM.'),
     form,
     h('p', { class: 'more' }, h('button', { class: 'btn quiet small', type: 'button', onclick: onForget }, 'Forgot the passcode? Forget the key and start again'))]);
+}
+
+/** Asked once, after the key is pasted: whose name goes on what is logged in this browser. */
+export function renderWhoScreen({ users, onPick }) {
+  return gate([
+    h('h1', null, 'Who are you?'),
+    h('p', null, 'Your name goes on everything you log in this browser. You can change it in Settings.'),
+    h('div', { class: 'who-choice' }, users.map((u) => h('button', { class: 'btn primary', type: 'button', onclick: () => onPick(u) }, u.name)))]);
 }
 
 export function renderLoading() {

@@ -1,18 +1,18 @@
 // app.js — starts the CRM: demo or key screen, the frame, the router, staying fresh.
-import { h, clear } from './dom.js?v=25847e41b062';
-import { todayISO, search, displayName, userName } from './model.js?v=25847e41b062';
-import { createStore, memoryBackend } from './store.js?v=25847e41b062';
-import { loadDemoSnapshot } from './demo.js?v=25847e41b062';
-import { renderToday } from './ui/today.js?v=25847e41b062';
-import { renderCompanies, renderPeople } from './ui/lists.js?v=25847e41b062';
-import { renderBoard } from './ui/board.js?v=25847e41b062';
-import { renderCompany, renderPerson } from './ui/record.js?v=25847e41b062';
-import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderLoading } from './ui/pages.js?v=25847e41b062';
-import { githubBackend } from './github.js?v=25847e41b062';
-import { lockKey, unlockKey, vaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js?v=25847e41b062';
-import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js?v=25847e41b062';
-import { BUILD } from './build.js?v=25847e41b062';
-import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js?v=25847e41b062';
+import { h, clear } from './dom.js?v=91c3f9f5f239';
+import { todayISO, search, displayName, userName, signedInUser } from './model.js?v=91c3f9f5f239';
+import { createStore, memoryBackend } from './store.js?v=91c3f9f5f239';
+import { loadDemoSnapshot } from './demo.js?v=91c3f9f5f239';
+import { renderToday } from './ui/today.js?v=91c3f9f5f239';
+import { renderCompanies, renderPeople } from './ui/lists.js?v=91c3f9f5f239';
+import { renderBoard } from './ui/board.js?v=91c3f9f5f239';
+import { renderCompany, renderPerson } from './ui/record.js?v=91c3f9f5f239';
+import { renderConversations, renderSettings, renderKeyScreen, renderUnlockScreen, renderWhoScreen, renderLoading } from './ui/pages.js?v=91c3f9f5f239';
+import { githubBackend } from './github.js?v=91c3f9f5f239';
+import { lockKey, unlockKey, vaultInfo, updateVaultInfo, forgetKey, MIN_PASSCODE } from './keyvault.js?v=91c3f9f5f239';
+import { DATA_REPO, DATA_BRANCH, repoFor } from './config.js?v=91c3f9f5f239';
+import { BUILD } from './build.js?v=91c3f9f5f239';
+import { openLogConversation, openAddTask, openAddCompany, openAddPerson } from './ui/dialogs.js?v=91c3f9f5f239';
 
 const VERSION = '0.5.0 (build step 5)';
 const REFRESH_MS = 60_000;
@@ -68,7 +68,7 @@ function showKeyScreen(message) {
         await be.head();
         msg.textContent = 'Locking the key with your passcode…';
         await lockKey(key, passcode, { repo, login: u.login });
-        await open(key, repo);
+        await open(key, repo, { ask: true });
       } catch (e) {
         busy(false);
         msg.textContent = e.message || String(e);
@@ -81,7 +81,7 @@ function showUnlock(message) {
   const v = vaultInfo();
   const repo = repoFor(v.repo);
   root.replaceChildren(renderUnlockScreen({
-    message, login: v.login, repo,
+    message, login: v.as_name || v.login, repo,
     onSubmit: async ({ passcode, msg, busy }) => {
       busy(true);
       let key;
@@ -96,22 +96,29 @@ function showUnlock(message) {
   }));
 }
 
-async function open(key, repo) {
+async function open(key, repo, { ask = false } = {}) {
   const progress = renderLoading();
   root.replaceChildren(progress.el);
   const backend = githubBackend({ token: key, repo, branch: DATA_BRANCH, onProgress: progress.update });
   const [u, first] = await Promise.all([backend.user(), backend.load()]);
-  const me = (first.meta.users || []).find((x) => (x.github_login || '').toLowerCase() === u.login.toLowerCase());
+  const users = first.meta.users || [];
+  let me = signedInUser(users, u.login, (vaultInfo() || {}).as);
   if (!me) throw Object.assign(new Error(`The GitHub account ${u.login} is not one of the CRM's users. Ask Taher to add it.`), { code: 'notuser' });
+  const remember = (x) => updateVaultInfo({ as: x.key, as_name: x.name });
+  if (ask && users.length > 1) {
+    me = await new Promise((resolve) => { root.replaceChildren(renderWhoScreen({ users, onPick: resolve })); });
+    remember(me);
+  }
   const store = createStore(backend, { user: me.key, storage: sessionStorage });
   await store.load();
   mount(store, {
     forgetKey: () => { forgetKey(); location.reload(); },
+    switchUser: (x) => { remember(x); location.reload(); },
     onAuthLost: (m) => { forgetKey(); showKeyScreen(m); },
   });
 }
 
-function mount(store, { forgetKey: forget = () => {}, onAuthLost = () => {} }) {
+function mount(store, { forgetKey: forget = () => {}, switchUser = null, onAuthLost = () => {} }) {
   const main = h('main', { id: 'main', tabindex: '-1' });
   const saveEl = h('span', { class: 'save-state', role: 'status', 'aria-live': 'polite' });
   const navEl = h('nav', { class: 'nav', 'aria-label': 'Main' });
@@ -129,6 +136,7 @@ function mount(store, { forgetKey: forget = () => {}, onAuthLost = () => {} }) {
     openAddCompany: () => openAddCompany(ctx),
     openAddPerson: (o) => openAddPerson(ctx, o),
     forgetKey: forget,
+    switchUser,
     exportExcel: null,
   };
 

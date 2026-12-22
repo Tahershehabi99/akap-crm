@@ -185,6 +185,27 @@ export function todayLists(state, idx, today, who) {
   return { due, noNextStep, undated, renewals, raisedHands, lapsed, keepInTouch, recent };
 }
 
+// ---- the email and Wix update ------------------------------------------------------
+export const UPDATE_LATE_MINUTES = 40;
+
+/** Where the "Update from email now" request stands: idle, running, or late (asked for, but nothing came back). */
+export function updateState(meta, nowISO) {
+  const last = meta.last_run || null;
+  const req = meta.update_request || null;
+  if (!req || (last && last.at >= req.at)) return { kind: 'idle', last, req: null };
+  const minutes = (Date.parse(nowISO) - Date.parse(req.at)) / 60000;
+  return { kind: minutes > UPDATE_LATE_MINUTES ? 'late' : 'running', last, req };
+}
+
+/** What the last update did, in words. */
+export function updateSummary(last) {
+  const n = (k, one, many) => (last[k] ? `${last[k]} ${last[k] === 1 ? one : many}` : null);
+  const parts = [n('conversations', 'conversation', 'conversations'), n('followups', 'new follow-up', 'new follow-ups'),
+    n('closed', 'follow-up closed', 'follow-ups closed'), n('customers', 'customer change', 'customer changes'),
+    n('people', 'new person', 'new people'), n('companies', 'new company', 'new companies')].filter(Boolean);
+  return parts.length ? parts.join(', ') : 'nothing new';
+}
+
 // ---- search and filters ------------------------------------------------------------
 export function norm(s) {
   return (s || '').toString().toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
@@ -269,6 +290,14 @@ export function filterInteractions(state, idx, f) {
 export function displayName(p) {
   return p && p.name ? p.name : 'General contact';
 }
+/** Who is using the CRM: the person chosen in this browser, else the one the key's GitHub account belongs to.
+ *  Two people may use keys from one GitHub account, so the account alone does not say who it is. */
+export function signedInUser(users, login, chosen) {
+  const owner = login && (users || []).find((u) => (u.github_login || '').toLowerCase() === String(login || '').toLowerCase());
+  if (!owner) return null; // a key from an account the CRM does not know opens nothing, whatever was chosen
+  return users.find((u) => u.key === chosen) || owner;
+}
+
 export function userName(state, key) {
   const u = (state.meta.users || []).find((x) => x.key === key);
   return u ? u.name : (key || '');

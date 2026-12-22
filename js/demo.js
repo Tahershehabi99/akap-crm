@@ -1,6 +1,6 @@
 // demo.js — invented records for trying the app with no key (BUILD_SPEC 4.5). Nothing is saved.
 // Demo dates are written relative to an anchor day and shifted so the demo always looks current.
-import { daysBetween, addDays, todayISO } from './model.js?v=25847e41b062';
+import { daysBetween, addDays, todayISO } from './model.js?v=91c3f9f5f239';
 
 const FILES = ['meta', 'companies', 'people', 'interactions', 'tasks'];
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;

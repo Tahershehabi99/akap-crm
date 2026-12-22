@@ -57,6 +57,13 @@ main { min-width: 0; }
 .banner { padding: 10px 28px; font-size: 14px; }
 .banner.demo { background: var(--navy); color: #fff; }
 .banner.stale { background: var(--navy-wash); color: var(--muted); border-radius: 10px; padding: 10px 16px; margin-bottom: 20px; }
+.update-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; font-size: 15px; }
+.update-bar .main { min-width: 0; padding-top: 8px; }
+.update-bar p { margin: 0; }
+.update-bar .btn { flex: none; }
+.update-bar details { margin-top: 6px; }
+.update-bar summary { cursor: pointer; color: var(--navy); font-weight: 500; }
+@media (max-width: 640px) { .update-bar { flex-direction: column; } }
 .notice { position: fixed; right: 24px; bottom: 24px; z-index: 50; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px; }
 
 /* ---- buttons and inputs -------------------------------------------------------- */
@@ -280,3 +287,5 @@ dialog .d-foot .msg { flex: 1; color: var(--red); font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; }
   .panel.flash { animation: none; box-shadow: 0 0 0 3px var(--green); } }
+
+.who-choice { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }

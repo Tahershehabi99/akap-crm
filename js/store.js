@@ -3,8 +3,8 @@
 // A backend has: load() -> snapshot, commit({ops, message, files, base}) -> {ok, head} or {conflict: true}.
 // Demo mode uses an in-memory backend; the GitHub backend arrives in build step 4.
 
-import { applyOps, fileFor } from './ops.js?v=25847e41b062';
-import { buildIndex } from './model.js?v=25847e41b062';
+import { applyOps, fileFor } from './ops.js?v=91c3f9f5f239';
+import { buildIndex } from './model.js?v=91c3f9f5f239';
 
 const QUEUE_KEY = 'akapcrm.unsaved';
 const MAX_RETRIES = 3;

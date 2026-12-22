@@ -1,10 +1,10 @@
 // record.js — the company page (7.7) and the person page (7.8).
-import { h, mailto } from '../dom.js?v=25847e41b062';
-import { STATUSES, TIERS, companyStatus, personStatus, customerSummary, displayName, fmtDate, userName } from '../model.js?v=25847e41b062';
-import * as O from '../ops.js?v=25847e41b062';
-import { statusEl, tierEl, custEl, customerCountsEl, panel, selectEl, dueEl, agoText } from './common.js?v=25847e41b062';
-import { timelineEl } from './timeline.js?v=25847e41b062';
-import { openLogConversation, openEditPerson, openSetDate } from './dialogs.js?v=25847e41b062';
+import { h, mailto } from '../dom.js?v=91c3f9f5f239';
+import { STATUSES, TIERS, companyStatus, personStatus, customerSummary, displayName, fmtDate, userName } from '../model.js?v=91c3f9f5f239';
+import * as O from '../ops.js?v=91c3f9f5f239';
+import { statusEl, tierEl, custEl, customerCountsEl, panel, selectEl, dueEl, agoText } from './common.js?v=91c3f9f5f239';
+import { timelineEl } from './timeline.js?v=91c3f9f5f239';
+import { openLogConversation, openEditPerson, openSetDate } from './dialogs.js?v=91c3f9f5f239';
 
 function control(label, node) { return h('label', { class: 'field' }, h('span', null, label), node); }
 

@@ -44,6 +44,14 @@ export function vaultInfo({ storage = localStorage } = {}) {
   } catch { return null; }
 }
 
+/** Change what is remembered beside the locked key, such as who uses this browser. The key itself is untouched. */
+export function updateVaultInfo(info, { storage = localStorage } = {}) {
+  const v = vaultInfo({ storage });
+  if (!v) return;
+  const { v: version, iterations, salt, iv, ct } = v;
+  storage.setItem(STORE_KEY, JSON.stringify({ ...v, ...info, v: version, iterations, salt, iv, ct }));
+}
+
 export function forgetKey({ storage = localStorage } = {}) {
   storage.removeItem(STORE_KEY);
 }
